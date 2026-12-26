@@ -43,9 +43,10 @@
   }
   .hint { color: #666; font-size: 12px; margin-top: 15px; }
 
-  /* Экран 2: Сердце с сердцебиением и бликами */
+  /* Экран 2: Широкое сердце с сердцебиением и бликами */
   .heart-wrapper {
     display: flex;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
     width: 100%;
@@ -53,7 +54,7 @@
   }
   .heart-container {
     font-family: 'Courier New', Courier, monospace;
-    font-size: clamp(5.5px, 1.85vw, 10.5px);
+    font-size: clamp(5.2px, 1.8vw, 10px);
     line-height: 1.38;
     white-space: pre;
     color: #e63946;
@@ -62,7 +63,6 @@
     animation: heartbeat 1.45s infinite ease-in-out;
   }
 
-  /* Плавное проявление строк */
   .heart-line {
     opacity: 0;
     animation: revealLine 0.8s ease forwards;
@@ -73,8 +73,27 @@
     animation: whiteGlint 2.8s infinite ease-in-out;
   }
 
+  /* Подпись под сердцем */
+  .caption {
+    margin-top: 26px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: clamp(18px, 5vw, 24px);
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    color: #ffffff;
+    text-shadow: 0 0 12px #e63946, 0 0 24px rgba(230, 57, 70, 0.85);
+    opacity: 0;
+    transform: translateY(10px);
+    animation: revealCaption 1.2s ease forwards;
+    animation-delay: 1.9s;
+  }
+
   @keyframes revealLine {
     to { opacity: 1; }
+  }
+
+  @keyframes revealCaption {
+    to { opacity: 1; transform: translateY(0); }
   }
 
   /* Ритм живого сердцебиения (двойной удар) */
@@ -125,6 +144,7 @@
   <div id="s2" class="screen">
     <div class="heart-wrapper">
       <div class="heart-container" id="heart"></div>
+      <div class="caption">Алина, я тебя люблю ❤️</div>
     </div>
   </div>
 
@@ -145,10 +165,10 @@
     if (ctx.state === 'suspended') ctx.resume();
 
     const notes = [
-      220.00, 261.63, 329.63, 440.00, 329.63, 261.63, // Am
-      174.61, 220.00, 261.63, 349.23, 261.63, 220.00, // F
-      130.81, 196.00, 261.63, 329.63, 261.63, 196.00, // C
-      196.00, 246.94, 293.66, 392.00, 293.66, 246.94  // G
+      220.00, 261.63, 329.63, 440.00, 329.63, 261.63,
+      174.61, 220.00, 261.63, 349.23, 261.63, 220.00,
+      130.81, 196.00, 261.63, 329.63, 261.63, 196.00,
+      196.00, 246.94, 293.66, 392.00, 293.66, 246.94
     ];
 
     let step = 0;
@@ -179,82 +199,69 @@
   function buildHeart() {
     const heartBox = document.getElementById('heart');
     heartBox.innerHTML = "";
+    let rowIndex = 0;
 
-    // Точная карта ширины каждой строки для идеальной формы сердца как на референсе
-    const rows = [,
- ,
- ,
- ,
- ,
- ,
- ,
- ,
- ,
- ,
- ,
- ,
- ,
- ,
- ,
- ,
- ,
- ,
- ,
- ,
-      [40, 1]
-    ];
-
-    rows.forEach((row, rowIndex) => {
+    for (let y = 1.25; y >= -1.12; y -= 0.095) {
       const lineDiv = document.createElement('div');
       lineDiv.className = 'heart-line';
-      lineDiv.style.animationDelay = (rowIndex * 0.06) + 's';
+      lineDiv.style.animationDelay = (rowIndex * 0.07) + 's';
 
-      for (let i = 0; i < row.length; i += 2) {
-        const spaces = row[i];
-        const width = row[i + 1];
+      let inside = [];
+      for (let x = -1.25; x <= 1.25; x += 0.031) {
+        let a = x * x + y * y - 1;
+        inside.push(a * a * a - x * x * y * y * y <= 0);
+      }
 
-        if (spaces > 0) {
-          lineDiv.appendChild(document.createTextNode(" ".repeat(spaces)));
-        }
+      let i = 0;
+      while (i < inside.length) {
+        if (!inside[i]) {
+          lineDiv.appendChild(document.createTextNode(" "));
+          i++;
+        } else {
+          let end = i;
+          while (end < inside.length && inside[end]) end++;
+          let segmentLen = end - i;
 
-        let filled = 0;
-        while (filled < width) {
-          let remaining = width - filled;
-          let fitting = phrases.filter(p => p.length <= remaining);
+          let filled = 0;
+          while (filled < segmentLen) {
+            let remaining = segmentLen - filled;
+            let fitting = phrases.filter(p => p.length <= remaining);
 
-          if (fitting.length === 0) {
-            // Заполняем остаток контура точками/символами любви на кончике или пробелами
-            if (remaining === 1) {
-              lineDiv.appendChild(document.createTextNode("♥"));
+            if (fitting.length === 0) {
+              if (remaining === 1) {
+                lineDiv.appendChild(document.createTextNode("♥"));
+              } else {
+                lineDiv.appendChild(document.createTextNode(" ".repeat(remaining)));
+              }
+              filled += remaining;
             } else {
-              lineDiv.appendChild(document.createTextNode(" ".repeat(remaining)));
-            }
-            filled += remaining;
-          } else {
-            let word = fitting[Math.floor(Math.random() * fitting.length)];
-            let hasGlint = Math.random() < 0.35;
+              let word = fitting[Math.floor(Math.random() * fitting.length)];
+              let hasGlint = Math.random() < 0.35;
 
-            if (hasGlint) {
-              const span = document.createElement('span');
-              span.className = 'glint';
-              span.style.animationDelay = (Math.random() * 2.8).toFixed(2) + "s";
-              span.textContent = word;
-              lineDiv.appendChild(span);
-            } else {
-              lineDiv.appendChild(document.createTextNode(word));
-            }
-            filled += word.length;
+              if (hasGlint) {
+                const span = document.createElement('span');
+                span.className = 'glint';
+                span.style.animationDelay = (Math.random() * 2.8).toFixed(2) + "s";
+                span.textContent = word;
+                lineDiv.appendChild(span);
+              } else {
+                lineDiv.appendChild(document.createTextNode(word));
+              }
+              filled += word.length;
 
-            if (filled < width) {
-              lineDiv.appendChild(document.createTextNode(" "));
-              filled += 1;
+              if (filled < segmentLen) {
+                lineDiv.appendChild(document.createTextNode(" "));
+                filled += 1;
+              }
             }
           }
+          i = end;
         }
       }
 
       heartBox.appendChild(lineDiv);
-    });
+      rowIndex++;
+    }
   }
 
   function go(n) {
