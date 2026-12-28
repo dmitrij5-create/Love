@@ -25,24 +25,36 @@
       user-select: none;
     }
 
-    #intro-screen {
-      width: 100%;
-      max-width: 440px;
-      padding: 24px;
+    .screen {
+      position: fixed;
+      inset: 0;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      align-items: flex-start;
-      cursor: pointer;
-      transition: opacity 0.6s ease, transform 0.6s ease;
-      z-index: 10;
-    }
-
-    #intro-screen.hidden {
+      align-items: center;
       opacity: 0;
       pointer-events: none;
-      transform: scale(0.96);
-      position: absolute;
+      transform: translateY(14px) scale(0.98);
+      transition: opacity 0.75s ease, transform 0.75s ease;
+    }
+
+    .screen.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    #intro-screen {
+      padding: 24px;
+      cursor: pointer;
+    }
+
+    .terminal-box {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
     }
 
     .sys-line {
@@ -96,7 +108,7 @@
     }
 
     .secret-btn:active {
-      transform: scale(0.97);
+      transform: scale(0.96);
       background-color: #8a0c24;
     }
 
@@ -115,30 +127,17 @@
     }
 
     #heart-screen {
-      position: fixed;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      padding: 16px 6px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 1s ease;
-    }
-
-    #heart-screen.visible {
-      opacity: 1;
-      pointer-events: auto;
+      padding: 14px 10px;
+      justify-content: space-between;
     }
 
     .birthday-title {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      font-size: clamp(18px, 4.8vw, 25px);
+      font-size: clamp(18px, 4.7vw, 25px);
       font-weight: 700;
       text-align: center;
-      margin-bottom: 24px;
-      padding: 0 12px;
+      margin-top: 14px;
+      padding: 0 10px;
       background: linear-gradient(90deg, #ff4d6d, #ffccd5, #ff1e42, #ff8fa3, #ff4d6d);
       background-size: 250% auto;
       -webkit-background-clip: text;
@@ -152,48 +151,55 @@
       100% { background-position: 250% center; }
     }
 
-    #heart-container {
+    #heart-wrapper {
       display: flex;
-      flex-direction: column;
-      align-items: center;
       justify-content: center;
+      align-items: center;
       width: 100%;
-      max-width: 500px;
+      flex: 1;
       animation: heartbeat 3.2s ease-in-out infinite;
     }
 
     @keyframes heartbeat {
       0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.028); }
+      50% { transform: scale(1.03); }
+    }
+
+    #heart-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      font-size: clamp(8.5px, 2.35vw, 12px);
+      font-weight: 600;
+      line-height: 1.42;
     }
 
     .heart-row {
       display: flex;
       justify-content: center;
       align-items: center;
+      height: 1.42em;
+    }
+
+    .heart-segment {
+      display: inline-block;
+      overflow: hidden;
       white-space: nowrap;
-      line-height: 1.42;
-      width: 100%;
+      text-align: center;
+    }
+
+    .heart-gap {
+      display: inline-block;
     }
 
     .love-word {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
-      font-size: clamp(7.5px, 2.05vw, 11px);
-      font-weight: 600;
-      margin: 0 clamp(2px, 0.5vw, 3.5px);
+      display: inline-block;
+      margin-right: 0.48em;
       color: #d91e36;
       animation: colorWave 5s ease-in-out infinite;
-      transition: color 0.15s ease, text-shadow 0.15s ease, transform 0.15s ease;
-    }
-
-    .love-spacer-lg {
-      display: inline-block;
-      width: clamp(36px, 11vw, 68px);
-    }
-
-    .love-spacer-sm {
-      display: inline-block;
-      width: clamp(14px, 4.5vw, 28px);
+      transition: color 0.15s ease, text-shadow 0.15s ease;
     }
 
     @keyframes colorWave {
@@ -217,174 +223,269 @@
         0 0 6px #ffffff,
         0 0 14px #ffffff,
         0 0 24px #ff4d6d !important;
-      transform: scale(1.12);
-      z-index: 2;
+    }
+
+    .next-btn {
+      margin-bottom: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(107, 8, 27, 0.75);
+      border: 1.5px solid #ff3355;
+      color: #ffffff;
+      padding: 12px 26px;
+      border-radius: 999px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 0 20px rgba(255, 51, 85, 0.35);
+      transition: transform 0.15s ease, background-color 0.2s ease;
+    }
+
+    .next-btn:active {
+      transform: scale(0.96);
+      background-color: #9e112b;
+    }
+
+    #letter-screen {
+      padding: 20px 16px;
+      overflow-y: auto;
+    }
+
+    .letter-card {
+      width: 100%;
+      max-width: 460px;
+      background: linear-gradient(145deg, rgba(28, 6, 12, 0.92), rgba(14, 3, 6, 0.96));
+      border: 1px solid rgba(255, 77, 109, 0.38);
+      border-radius: 20px;
+      padding: 26px 22px;
+      box-shadow: 0 0 35px rgba(255, 30, 66, 0.18);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    .letter-header {
+      font-size: clamp(19px, 5vw, 23px);
+      font-weight: 700;
+      color: #ff6b85;
+      margin-bottom: 18px;
+      text-align: center;
+      text-shadow: 0 0 12px rgba(255, 77, 109, 0.35);
+    }
+
+    .letter-body {
+      font-size: clamp(14.5px, 3.9vw, 16px);
+      line-height: 1.65;
+      color: #f2e9ec;
+    }
+
+    .letter-body p {
+      margin-bottom: 15px;
+    }
+
+    .letter-body p:last-child {
+      margin-bottom: 0;
+      color: #ff8fa3;
+      font-weight: 600;
+    }
+
+    .back-btn {
+      margin-top: 20px;
+      background: transparent;
+      border: 1px solid rgba(255, 117, 143, 0.45);
+      color: #ff9eb0;
+      padding: 9px 20px;
+      border-radius: 999px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .back-btn:active {
+      background-color: rgba(255, 77, 109, 0.15);
+      color: #ffffff;
     }
   </style>
 </head>
 <body>
 
-  <div id="intro-screen">
-    <div class="sys-line">
-      <span class="tag-system">[system]</span>
-      <span class="text-protocol">Initializing heart.PROTOCOL_v2.0 ...</span>
+  <div id="intro-screen" class="screen active">
+    <div class="terminal-box">
+      <div class="sys-line">
+        <span class="tag-system">[system]</span>
+        <span class="text-protocol">Initializing heart.PROTOCOL_v2.0 ...</span>
+      </div>
+      <div class="sys-line">
+        <span class="tag-status">[status]</span>
+        <span class="text-ready">READY</span>
+      </div>
+
+      <div class="prompt-text">&gt; Секретное сообщение для тебя, открой его</div>
+
+      <button class="secret-btn" id="open-btn" type="button">
+        <svg class="lock-icon" viewBox="0 0 24 24">
+          <rect x="4" y="11" width="16" height="10" rx="2" ry="2"></rect>
+          <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+        </svg>
+        СЕКРЕТНОЕ СООБЩЕНИЕ
+      </button>
+
+      <div class="hint-text">(или просто нажми в любом месте)</div>
     </div>
-    <div class="sys-line">
-      <span class="tag-status">[status]</span>
-      <span class="text-ready">READY</span>
-    </div>
-
-    <div class="prompt-text">&gt; Секретное сообщение для тебя, открой его</div>
-
-    <button class="secret-btn" id="open-btn" type="button">
-      <svg class="lock-icon" viewBox="0 0 24 24">
-        <rect x="4" y="11" width="16" height="10" rx="2" ry="2"></rect>
-        <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
-      </svg>
-      СЕКРЕТНОЕ СООБЩЕНИЕ
-    </button>
-
-    <div class="hint-text">(или просто нажми в любом месте)</div>
   </div>
 
-  <div id="heart-screen">
+  <div id="heart-screen" class="screen">
     <h1 class="birthday-title">Алина, Поздравляю с днём рождения!</h1>
-    <div id="heart-container"></div>
+    <div id="heart-wrapper">
+      <div id="heart-container"></div>
+    </div>
+    <button class="next-btn" id="to-letter-btn" type="button">
+      Читать дальше &rarr;
+    </button>
+  </div>
+
+  <div id="letter-screen" class="screen">
+    <div class="letter-card">
+      <div class="letter-header">С днём рождения, моя родная Алина!</div>
+      <div class="letter-body">
+        <p>
+          Это маленькое сердце из десятков языков — лишь слабая попытка показать, насколько сильно я тебя люблю. Ты — самый близкий и важный человек в моей жизни. Я дорожу каждой минутой, проведённой вместе, каждым твоим взглядом и прикосновением.
+        </p>
+        <p>
+          Спасибо тебе за то, какая ты есть — искренняя, нежная, настоящая. Я бесконечно счастлив, что из миллиардов людей судьба свела меня именно с тобой. Пусть сбываются все твои самые смелые мечты, а я всегда буду рядом, чтобы оберегать тебя и делать счастливой.
+        </p>
+        <p>
+          Люблю тебя больше жизни! ❤️
+        </p>
+      </div>
+    </div>
+    <button class="back-btn" id="back-to-heart-btn" type="button">
+      &larr; Вернуться к сердцу
+    </button>
   </div>
 
   <script>
     const phrases = [
       "Я тебя люблю", "I love you", "Te amo", "Je t'aime", "Ich liebe dich",
       "Ti amo", "사랑해", "愛してる", "我爱你", "Eu te amo",
-      "Kocham cię", "Σ' αγαπώ", "ฉันรักเธอ", "Anh yêu em", "Aku cinta kamu",
-      "Я тебе кохаю", "Te iubesc", "Szeretlek", "Miluji tě", "Jag älskar dig"
+      "Seni seviyorum", "Kocham cię", "Ik hou van jou", "Jag älskar dig",
+      "Σ' αγαπώ", "ฉันรักเธอ", "Anh yêu em", "Aku cinta kamu",
+      "Я тебе кохаю", "Te iubesc", "Szeretlek", "Miluji tě", "Jeg elsker deg"
     ];
 
-    const heartProfile = [
-      [14, 'lg', 14],
-      [25, 'sm', 25],
-      [33, null, 0],
-      [66, null, 0],
-      [74, null, 0],
-      [74, null, 0],
-      [70, null, 0],
-      [64, null, 0],
-      [58, null, 0],
-      [52, null, 0],
-      [46, null, 0],
-      [40, null, 0],
-      [34, null, 0],
-      [28, null, 0],
-      [22, null, 0],
-      [16, null, 0],
-      [11, null, 0],
-      [6,  null, 0]
-    ];
+    const heartRowsData = [
+      { left: 6.5, gap: 5.0, right: 6.5 },
+      { left: 11.5, gap: 2.6, right: 11.5 },
+      { left: 14.5, gap: 1.0, right: 14.5 },
+        { left: 32.0, gap: 0, right: 0 },
+        { left: 34.0, gap: 0, right: 0 },
+        { left: 34.0, gap: 0, right: 0 },
+        { left: 32.5, gap: 0, right: 0 },
+        { left: 30.0, gap: 0, right: 0 },
+        { left: 27.0, gap: 0, right: 0 },
+        { left: 24.0, gap: 0, right: 0 },
+        { left: 21.0, gap: 0, right: 0 },
+        { left: 18.0, gap: 0, right: 0 },
+        { left: 15.0, gap: 0, right: 0 },
+        { left: 12.0, gap: 0, right: 0 },
+        { left: 9.0, gap: 0, right: 0 },
+        { left: 6.2, gap: 0, right: 0 },
+        { left: 3.6, gap: 0, right: 0 },
+        { left: 1.6, gap: 0, right: 0 }
+      ];
 
-    const container = document.getElementById('heart-container');
-    const allWordElements = [];
-    let phraseIdx = 0;
+      const container = document.getElementById('heart-container');
+      const allWordElements = [];
+      let phraseIndex = 0;
 
-    function getVisualWidth(str) {
-      let width = 0;
-      for (const ch of str) {
-        if (/[\u3000-\u9fff\uac00-\ud7af]/.test(ch)) {
-          width += 1.65;
-        } else if (/[А-Яа-яЁё]/.test(ch)) {
-          width += 1.1;
-        } else {
-          width += 1.0;
-        }
-      }
-      return width;
-    }
+      function createClippedSegment(widthEm, rowIdx, offsetCol) {
+        const seg = document.createElement('span');
+        seg.className = 'heart-segment';
+        seg.style.width = widthEm + 'em';
 
-    function fillSegment(targetWidth) {
-      const result = [];
-      let currentWidth = 0;
-
-      while (currentWidth < targetWidth) {
-        const phrase = phrases[phraseIdx % phrases.length];
-        phraseIdx++;
-        const w = getVisualWidth(phrase);
-
-        if (result.length > 0 && currentWidth + w * 0.65 > targetWidth) {
-          phraseIdx--;
-          break;
-        }
-
-        result.push(phrase);
-        currentWidth += w + 1.8;
-      }
-      return result;
-    }
-
-    heartProfile.forEach(([leftWidth, gapType, rightWidth], rowIdx) => {
-      const rowEl = document.createElement('div');
-      rowEl.className = 'heart-row';
-
-      let colCounter = 0;
-      const appendWords = (words) => {
-        words.forEach((word) => {
+        const wordsNeeded = Math.ceil(widthEm / 2.8) + 4;
+        for (let i = 0; i < wordsNeeded; i++) {
           const span = document.createElement('span');
           span.className = 'love-word';
-          span.textContent = word;
-          const delay = ((rowIdx * 0.22) + (colCounter * 0.18)) % 5;
-          span.style.animationDelay = `-${delay.toFixed(2)}s`;
+          span.textContent = phrases[phraseIndex % phrases.length];
+          phraseIndex++;
+
+          const delay = ((rowIdx * 0.24) + ((offsetCol + i) * 0.19)) % 5;
+          span.style.animationDelay = '-' + delay.toFixed(2) + 's';
+
           allWordElements.push(span);
-          rowEl.appendChild(span);
-          colCounter++;
-        });
-      };
-
-      appendWords(fillSegment(leftWidth));
-
-      if (gapType) {
-        const spacer = document.createElement('span');
-        spacer.className = gapType === 'lg' ? 'love-spacer-lg' : 'love-spacer-sm';
-        rowEl.appendChild(spacer);
+          seg.appendChild(span);
+        }
+        return seg;
       }
 
-      if (rightWidth > 0) {
-        appendWords(fillSegment(rightWidth));
+      heartRowsData.forEach(function(row, rowIdx) {
+        const rowEl = document.createElement('div');
+        rowEl.className = 'heart-row';
+
+        rowEl.appendChild(createClippedSegment(row.left, rowIdx, 0));
+
+        if (row.gap > 0) {
+          const gapEl = document.createElement('span');
+          gapEl.className = 'heart-gap';
+          gapEl.style.width = row.gap + 'em';
+          rowEl.appendChild(gapEl);
+        }
+
+        if (row.right > 0) {
+          rowEl.appendChild(createClippedSegment(row.right, rowIdx, 6));
+        }
+
+        container.appendChild(rowEl);
+      });
+
+      let glintInterval = null;
+      function triggerRandomGlints() {
+        const count = Math.floor(Math.random() * 3) + 2;
+        for (let i = 0; i < count; i++) {
+          setTimeout(function() {
+            const randomEl = allWordElements[Math.floor(Math.random() * allWordElements.length)];
+            if (!randomEl || randomEl.classList.contains('glint')) return;
+
+            randomEl.classList.add('glint');
+            setTimeout(function() {
+              randomEl.classList.remove('glint');
+            }, 420);
+          }, i * 160);
+        }
       }
 
-      container.appendChild(rowEl);
-    });
+      const introScreen = document.getElementById('intro-screen');
+      const heartScreen = document.getElementById('heart-screen');
+      const letterScreen = document.getElementById('letter-screen');
 
-    function triggerRandomGlints() {
-      const count = Math.floor(Math.random() * 3) + 2;
-      for (let i = 0; i < count; i++) {
-        setTimeout(() => {
-          const randomEl = allWordElements[Math.floor(Math.random() * allWordElements.length)];
-          if (!randomEl || randomEl.classList.contains('glint')) return;
-
-          randomEl.classList.add('glint');
-          setTimeout(() => {
-            randomEl.classList.remove('glint');
-          }, 420);
-        }, i * 160);
+      function showScreen(target) {
+        introScreen.classList.remove('active');
+        heartScreen.classList.remove('active');
+        letterScreen.classList.remove('active');
+        target.classList.add('active');
       }
-    }
 
-    const introScreen = document.getElementById('intro-screen');
-    const heartScreen = document.getElementById('heart-screen');
-    const openBtn = document.getElementById('open-btn');
-    let isOpened = false;
+      function openHeartScreen() {
+        if (!introScreen.classList.contains('active')) return;
+        showScreen(heartScreen);
+        if (!glintInterval) {
+          glintInterval = setInterval(triggerRandomGlints, 950);
+        }
+      }
 
-    function openSecretMessage() {
-      if (isOpened) return;
-      isOpened = true;
+      introScreen.addEventListener('click', openHeartScreen);
+      document.getElementById('open-btn').addEventListener('click', openHeartScreen);
 
-      introScreen.classList.add('hidden');
-      setTimeout(() => {
-        heartScreen.classList.add('visible');
-        setInterval(triggerRandomGlints, 950);
-      }, 350);
-    }
+      document.getElementById('to-letter-btn').addEventListener('click', function() {
+        showScreen(letterScreen);
+      });
 
-    introScreen.addEventListener('click', openSecretMessage);
-    openBtn.addEventListener('click', openSecretMessage);
-  </script>
-</body>
+      document.getElementById('back-to-heart-btn').addEventListener('click', function() {
+        showScreen(heartScreen);
+      });
+    </script>
+  </body>
 </html>
