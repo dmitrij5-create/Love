@@ -25,7 +25,6 @@
       user-select: none;
     }
 
-    /* --- ЭКРАН 1: ТЕРМИНАЛ --- */
     #intro-screen {
       width: 100%;
       max-width: 440px;
@@ -115,7 +114,6 @@
       margin-top: 16px;
     }
 
-    /* --- ЭКРАН 2: СЕРДЦЕ И ПОЗДРАВЛЕНИЕ --- */
     #heart-screen {
       position: fixed;
       inset: 0;
@@ -188,7 +186,6 @@
       transition: color 0.15s ease, text-shadow 0.15s ease, transform 0.15s ease;
     }
 
-    /* Пробел между двумя половинами верхней части сердца */
     .love-spacer-lg {
       display: inline-block;
       width: clamp(36px, 11vw, 68px);
@@ -214,7 +211,6 @@
       }
     }
 
-    /* Яркий белый блик на отдельных фразах */
     .love-word.glint {
       color: #ffffff !important;
       text-shadow:
@@ -228,7 +224,6 @@
 </head>
 <body>
 
-  <!-- Первый экран -->
   <div id="intro-screen">
     <div class="sys-line">
       <span class="tag-system">[system]</span>
@@ -252,14 +247,12 @@
     <div class="hint-text">(или просто нажми в любом месте)</div>
   </div>
 
-  <!-- Второй экран -->
   <div id="heart-screen">
     <h1 class="birthday-title">Алина, Поздравляю с днём рождения!</h1>
     <div id="heart-container"></div>
   </div>
 
   <script>
-    // Оптимальные по длине фразы (от 3 до 13 символов) для ровного контура сердца
     const phrases = [
       "Я тебя люблю", "I love you", "Te amo", "Je t'aime", "Ich liebe dich",
       "Ti amo", "사랑해", "愛してる", "我爱你", "Eu te amo",
@@ -267,16 +260,14 @@
       "Я тебе кохаю", "Te iubesc", "Szeretlek", "Miluji tě", "Jag älskar dig"
     ];
 
-    // Точный профиль ширины (в условных единицах длины текста) для каждой строки сердца:
-    // [целевая_длина_левой_половины, размер_выреза ('lg' | 'sm' | null), целевая_длина_правой_половины]
     const heartProfile = [
-      [14, 'lg', 14],  // две аккуратные верхушки
-      [25, 'sm', 25],  // расширение верхних долей
-      [33, null, 0],   // смыкание центра
-      [66, null, 0],   // верхняя широкая часть
-      [74, null, 0],   // самая широкая часть
-      [74, null, 0],   // самая широкая часть
-      [70, null, 0],   // плавное начало сужения
+      [14, 'lg', 14],
+      [25, 'sm', 25],
+      [33, null, 0],
+      [66, null, 0],
+      [74, null, 0],
+      [74, null, 0],
+      [70, null, 0],
       [64, null, 0],
       [58, null, 0],
       [52, null, 0],
@@ -287,14 +278,13 @@
       [22, null, 0],
       [16, null, 0],
       [11, null, 0],
-      [6,  null, 0]    // острый кончик
+      [6,  null, 0]
     ];
 
     const container = document.getElementById('heart-container');
     const allWordElements = [];
     let phraseIdx = 0;
 
-    // Визуальная ширина фразы (иероглифы и кириллица немного шире латиницы)
     function getVisualWidth(str) {
       let width = 0;
       for (const ch of str) {
@@ -309,7 +299,6 @@
       return width;
     }
 
-    // Набирает фразы строго под нужную визуальную ширину
     function fillSegment(targetWidth) {
       const result = [];
       let currentWidth = 0;
@@ -319,19 +308,17 @@
         phraseIdx++;
         const w = getVisualWidth(phrase);
 
-        // Если уже есть хотя бы 1 фраза и следующая сильно вылезет за границу — останавливаемся
         if (result.length > 0 && currentWidth + w * 0.65 > targetWidth) {
-          phraseIdx--; // вернём фразу в очередь для следующей строки
+          phraseIdx--;
           break;
         }
 
         result.push(phrase);
-        currentWidth += w + 1.8; // + отступ между фразами
+        currentWidth += w + 1.8;
       }
       return result;
     }
 
-    // Отрисовка сердца
     heartProfile.forEach(([leftWidth, gapType, rightWidth], rowIdx) => {
       const rowEl = document.createElement('div');
       rowEl.className = 'heart-row';
@@ -365,7 +352,39 @@
       container.appendChild(rowEl);
     });
 
-    // Случайные белые блики
     function triggerRandomGlints() {
       const count = Math.floor(Math.random() * 3) + 2;
       for (let i = 0; i < count; i++) {
+        setTimeout(() => {
+          const randomEl = allWordElements[Math.floor(Math.random() * allWordElements.length)];
+          if (!randomEl || randomEl.classList.contains('glint')) return;
+
+          randomEl.classList.add('glint');
+          setTimeout(() => {
+            randomEl.classList.remove('glint');
+          }, 420);
+        }, i * 160);
+      }
+    }
+
+    const introScreen = document.getElementById('intro-screen');
+    const heartScreen = document.getElementById('heart-screen');
+    const openBtn = document.getElementById('open-btn');
+    let isOpened = false;
+
+    function openSecretMessage() {
+      if (isOpened) return;
+      isOpened = true;
+
+      introScreen.classList.add('hidden');
+      setTimeout(() => {
+        heartScreen.classList.add('visible');
+        setInterval(triggerRandomGlints, 950);
+      }, 350);
+    }
+
+    introScreen.addEventListener('click', openSecretMessage);
+    openBtn.addEventListener('click', openSecretMessage);
+  </script>
+</body>
+</html>
