@@ -1,277 +1,367 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Secret Message</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    background-color: #050505;
-    color: #fff;
-    font-family: 'Courier New', Courier, monospace;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    padding: 10px;
-  }
-  .screen { display: none; width: 100%; max-width: 800px; text-align: center; }
-  .screen.active { display: block; }
-
-  /* Экран 1: Терминал */
-  .terminal { text-align: left; line-height: 1.8; font-size: 15px; max-width: 450px; margin: 0 auto; padding: 10px; }
-  .sys { color: #b83b5e; }
-  .status { color: #4ecca3; }
-  .prompt { color: #ccc; margin-top: 15px; }
-  .btn {
-    display: inline-block;
-    margin-top: 25px;
-    padding: 14px 24px;
-    background-color: #9e1934;
-    color: #fff;
-    border: none;
-    border-radius: 4px;
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: bold;
-    letter-spacing: 1px;
-    cursor: pointer;
-    box-shadow: 0 0 15px rgba(158, 25, 52, 0.5);
-  }
-  .hint { color: #666; font-size: 12px; margin-top: 15px; }
-
-  /* Экран 2: Широкое сердце с сердцебиением и бликами */
-  .heart-wrapper {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
-    overflow: hidden;
-  }
-  .heart-container {
-    font-family: 'Courier New', Courier, monospace;
-    font-size: clamp(5.2px, 1.8vw, 10px);
-    line-height: 1.38;
-    white-space: pre;
-    color: #e63946;
-    text-shadow: 0 0 7px rgba(230, 57, 70, 0.65);
-    user-select: none;
-    animation: heartbeat 1.45s infinite ease-in-out;
-  }
-
-  .heart-line {
-    opacity: 0;
-    animation: revealLine 0.8s ease forwards;
-  }
-
-  /* Белый блеск / блики на буквах */
-  .glint {
-    animation: whiteGlint 2.8s infinite ease-in-out;
-  }
-
-  /* Подпись под сердцем */
-  .caption {
-    margin-top: 26px;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    font-size: clamp(18px, 5vw, 24px);
-    font-weight: 600;
-    letter-spacing: 1.5px;
-    color: #ffffff;
-    text-shadow: 0 0 12px #e63946, 0 0 24px rgba(230, 57, 70, 0.85);
-    opacity: 0;
-    transform: translateY(10px);
-    animation: revealCaption 1.2s ease forwards;
-    animation-delay: 1.9s;
-  }
-
-  @keyframes revealLine {
-    to { opacity: 1; }
-  }
-
-  @keyframes revealCaption {
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  /* Ритм живого сердцебиения (двойной удар) */
-  @keyframes heartbeat {
-    0%   { transform: scale(1); }
-    14%  { transform: scale(1.045); }
-    28%  { transform: scale(1); }
-    42%  { transform: scale(1.03); }
-    70%  { transform: scale(1); }
-    100% { transform: scale(1); }
-  }
-
-  /* Вспышка белого блика */
-  @keyframes whiteGlint {
-    0%, 100% {
-      color: #e63946;
-      text-shadow: 0 0 7px rgba(230, 57, 70, 0.65);
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Секретное сообщение для Алины</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
-    45% {
-      color: #ffccd5;
-      text-shadow: 0 0 10px #ff8fa3;
-    }
-    50% {
+
+    body {
+      background-color: #000000;
       color: #ffffff;
-      text-shadow: 0 0 12px #ffffff, 0 0 24px #ffffff, 0 0 32px rgba(255, 117, 143, 0.9);
+      font-family: 'Courier New', Courier, monospace;
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      user-select: none;
     }
-    55% {
-      color: #ffccd5;
-      text-shadow: 0 0 10px #ff8fa3;
+
+    /* --- ЭКРАН 1: ТЕРМИНАЛ --- */
+    #intro-screen {
+      width: 100%;
+      max-width: 440px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      cursor: pointer;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+      z-index: 10;
     }
-  }
-</style>
+
+    #intro-screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.96);
+      position: absolute;
+    }
+
+    .sys-line {
+      font-size: 14px;
+      line-height: 1.6;
+      margin-bottom: 6px;
+      letter-spacing: 0.3px;
+    }
+
+    .tag-system {
+      color: #9e2a3b;
+      font-weight: bold;
+    }
+
+    .text-protocol {
+      color: #a84856;
+    }
+
+    .tag-status {
+      color: #8a8a8a;
+    }
+
+    .text-ready {
+      color: #2ecc71;
+      font-weight: bold;
+      text-shadow: 0 0 8px rgba(46, 204, 113, 0.4);
+    }
+
+    .prompt-text {
+      color: #d0d0d0;
+      font-size: 13.5px;
+      margin-top: 22px;
+      margin-bottom: 18px;
+    }
+
+    .secret-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background-color: #6b081b;
+      border: 1.5px solid #c91838;
+      color: #ffffff;
+      padding: 13px 22px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 13px;
+      font-weight: bold;
+      letter-spacing: 1.2px;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(201, 24, 56, 0.35);
+      transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .secret-btn:active {
+      transform: scale(0.97);
+      background-color: #8a0c24;
+    }
+
+    .lock-icon {
+      width: 15px;
+      height: 15px;
+      stroke: #ffffff;
+      fill: none;
+      stroke-width: 2;
+    }
+
+    .hint-text {
+      color: #6e6e6e;
+      font-size: 12px;
+      margin-top: 16px;
+    }
+
+    /* --- ЭКРАН 2: СЕРДЦЕ И ПОЗДРАВЛЕНИЕ --- */
+    #heart-screen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 16px 8px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1s ease;
+    }
+
+    #heart-screen.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .birthday-title {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: clamp(18px, 4.8vw, 26px);
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 22px;
+      padding: 0 12px;
+      background: linear-gradient(90deg, #ff4d6d, #ffccd5, #ff1e42, #ff8fa3, #ff4d6d);
+      background-size: 250% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: titleShimmer 4.5s linear infinite;
+      filter: drop-shadow(0 0 10px rgba(255, 50, 85, 0.35));
+    }
+
+    @keyframes titleShimmer {
+      0% { background-position: 0% center; }
+      100% { background-position: 250% center; }
+    }
+
+    #heart-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 520px;
+      animation: heartbeat 3.2s ease-in-out infinite;
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.028); }
+    }
+
+    .heart-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      white-space: nowrap;
+      line-height: 1.38;
+      width: 100%;
+    }
+
+    .love-word {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      font-size: clamp(7.2px, 2.05vw, 11.5px);
+      font-weight: 600;
+      margin: 0 clamp(1.5px, 0.45vw, 3.5px);
+      color: #d91e36;
+      animation: colorWave 5s ease-in-out infinite;
+      transition: color 0.15s ease, text-shadow 0.15s ease, transform 0.15s ease;
+    }
+
+    .love-spacer {
+      display: inline-block;
+      width: clamp(18px, 5.5vw, 36px);
+    }
+
+    /* Плавный перелив оттенков красного, малинового и нежно-розового */
+    @keyframes colorWave {
+      0%, 100% {
+        color: #b8142c;
+        text-shadow: 0 0 4px rgba(184, 20, 44, 0.3);
+      }
+      33% {
+        color: #ff2a55;
+        text-shadow: 0 0 8px rgba(255, 42, 85, 0.65);
+      }
+      66% {
+        color: #ff758f;
+        text-shadow: 0 0 9px rgba(255, 117, 143, 0.6);
+      }
+    }
+
+    /* Эффект белого блика на случайных буквах/словах */
+    .love-word.glint {
+      color: #ffffff !important;
+      text-shadow:
+        0 0 6px #ffffff,
+        0 0 14px #ffffff,
+        0 0 24px #ff4d6d !important;
+      transform: scale(1.12);
+      z-index: 2;
+    }
+  </style>
 </head>
 <body>
 
-  <!-- Экран 1 -->
-  <div id="s1" class="screen active" onclick="go(2)">
-    <div class="terminal">
-      <div><span class="sys">[system]</span> Initializing heart.PROTOCOL_v2.0 ...</div>
-      <div><span class="sys">[status]</span> <span class="status">READY</span></div>
-      <div class="prompt">&gt; Секретное сообщение для тебя, открой его</div>
-      <button class="btn">🔒 СЕКРЕТНОЕ СООБЩЕНИЕ</button>
-      <div class="hint">(или просто нажми в любом месте)</div>
+  <!-- Первый экран (как на 1 скриншоте) -->
+  <div id="intro-screen">
+    <div class="sys-line">
+      <span class="tag-system">[system]</span>
+      <span class="text-protocol">Initializing heart.PROTOCOL_v2.0 ...</span>
     </div>
+    <div class="sys-line">
+      <span class="tag-status">[status]</span>
+      <span class="text-ready">READY</span>
+    </div>
+
+    <div class="prompt-text">&gt; Секретное сообщение для тебя, открой его</div>
+
+    <button class="secret-btn" id="open-btn" type="button">
+      <svg class="lock-icon" viewBox="0 0 24 24">
+        <rect x="4" y="11" width="16" height="10" rx="2" ry="2"></rect>
+        <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+      </svg>
+      СЕКРЕТНОЕ СООБЩЕНИЕ
+    </button>
+
+    <div class="hint-text">(или просто нажми в любом месте)</div>
   </div>
 
-  <!-- Экран 2 -->
-  <div id="s2" class="screen">
-    <div class="heart-wrapper">
-      <div class="heart-container" id="heart"></div>
-      <div class="caption">Алина, я тебя люблю ❤️</div>
-    </div>
+  <!-- Второй экран с поздравлением и переливающимся сердцем -->
+  <div id="heart-screen">
+    <h1 class="birthday-title">Алина, Поздравляю с днём рождения!</h1>
+    <div id="heart-container"></div>
   </div>
 
-<script>
-  const phrases = [
-    "I love you", "Я тебя люблю", "Ti amo", "Je t'aime",
-    "Ich liebe dich", "Te amo", "Eu te amo", "Kocham cię",
-    "Seni seviyorum", "Ik hou van jou", "Jag älskar dig", "Love you"
-  ];
-
-  // Романтическая мелодия на электропианино
-  let audioStarted = false;
-  function playRomanticMelody() {
-    if (audioStarted) return;
-    audioStarted = true;
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    const ctx = new AudioCtx();
-    if (ctx.state === 'suspended') ctx.resume();
-
-    const notes = [
-      220.00, 261.63, 329.63, 440.00, 329.63, 261.63,
-      174.61, 220.00, 261.63, 349.23, 261.63, 220.00,
-      130.81, 196.00, 261.63, 329.63, 261.63, 196.00,
-      196.00, 246.94, 293.66, 392.00, 293.66, 246.94
+  <script>
+    const phrases = [
+      "Я тебя люблю", "I love you", "Te amo", "Je t'aime", "Ich liebe dich",
+      "Ti amo", "사랑해", "愛してる", "我爱你", "Eu te amo",
+      "Seni seviyorum", "Kocham cie", "Ik hou van jou", "Jag älskar dig",
+      "Σ' αγαπώ", "ฉันรักเธอ", "Anh yêu em", "Aku cinta kamu",
+      "Я тебе кохаю", "Te iubesc", "Szeretlek", "Miluji tě", "Jeg elsker deg"
     ];
 
-    let step = 0;
-    function triggerNote() {
-      const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
+    // Схема строк сердца: [количество_фраз_слева, пробел_в_центре, количество_фраз_справа]
+    const heartPattern = [
+      [2, true, 2],
+      [3, true, 3],
+      [4, true, 4],
+      [5, false, 5],
+      [9, false, 0],
+      [9, false, 0],
+      [8, false, 0],
+      [8, false, 0],
+      [7, false, 0],
+      [6, false, 0],
+      [6, false, 0],
+      [5, false, 0],
+      [4, false, 0],
+      [4, false, 0],
+      [3, false, 0],
+      [2, false, 0],
+      [2, false, 0],
+      [1, false, 0],
+      [1, false, 0]
+    ];
 
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(notes[step % notes.length], now);
+    const container = document.getElementById('heart-container');
+    const allWordElements = [];
+    let phraseIndex = 0;
 
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.exponentialRampToValueAtTime(0.15, now + 0.07);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.85);
-
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-
-      osc.start(now);
-      osc.stop(now + 1.9);
-      step++;
+    function getNextPhrase() {
+      const phrase = phrases[phraseIndex % phrases.length];
+      phraseIndex++;
+      return phrase;
     }
 
-    triggerNote();
-    setInterval(triggerNote, 470);
-  }
+    // Генерация сердца
+    heartPattern.forEach((rowConfig, rowIdx) => {
+      const [leftCount, hasGap, rightCount] = rowConfig;
+      const rowEl = document.createElement('div');
+      rowEl.className = 'heart-row';
 
-  function buildHeart() {
-    const heartBox = document.getElementById('heart');
-    heartBox.innerHTML = "";
-    let rowIndex = 0;
+      const createWordSpan = (colIdx) => {
+        const span = document.createElement('span');
+        span.className = 'love-word';
+        span.textContent = getNextPhrase();
+        // Волновая задержка анимации для эффекта диагонального перелива
+        const delay = ((rowIdx * 0.22) + (colIdx * 0.18)) % 5;
+        span.style.animationDelay = `-${delay.toFixed(2)}s`;
+        allWordElements.push(span);
+        return span;
+      };
 
-    for (let y = 1.25; y >= -1.12; y -= 0.095) {
-      const lineDiv = document.createElement('div');
-      lineDiv.className = 'heart-line';
-      lineDiv.style.animationDelay = (rowIndex * 0.07) + 's';
-
-      let inside = [];
-      for (let x = -1.25; x <= 1.25; x += 0.031) {
-        let a = x * x + y * y - 1;
-        inside.push(a * a * a - x * x * y * y * y <= 0);
+      for (let i = 0; i < leftCount; i++) {
+        rowEl.appendChild(createWordSpan(i));
       }
 
-      let i = 0;
-      while (i < inside.length) {
-        if (!inside[i]) {
-          lineDiv.appendChild(document.createTextNode(" "));
-          i++;
-        } else {
-          let end = i;
-          while (end < inside.length && inside[end]) end++;
-          let segmentLen = end - i;
-
-          let filled = 0;
-          while (filled < segmentLen) {
-            let remaining = segmentLen - filled;
-            let fitting = phrases.filter(p => p.length <= remaining);
-
-            if (fitting.length === 0) {
-              if (remaining === 1) {
-                lineDiv.appendChild(document.createTextNode("♥"));
-              } else {
-                lineDiv.appendChild(document.createTextNode(" ".repeat(remaining)));
-              }
-              filled += remaining;
-            } else {
-              let word = fitting[Math.floor(Math.random() * fitting.length)];
-              let hasGlint = Math.random() < 0.35;
-
-              if (hasGlint) {
-                const span = document.createElement('span');
-                span.className = 'glint';
-                span.style.animationDelay = (Math.random() * 2.8).toFixed(2) + "s";
-                span.textContent = word;
-                lineDiv.appendChild(span);
-              } else {
-                lineDiv.appendChild(document.createTextNode(word));
-              }
-              filled += word.length;
-
-              if (filled < segmentLen) {
-                lineDiv.appendChild(document.createTextNode(" "));
-                filled += 1;
-              }
-            }
-          }
-          i = end;
-        }
+      if (hasGap) {
+        const spacer = document.createElement('span');
+        spacer.className = 'love-spacer';
+        rowEl.appendChild(spacer);
       }
 
-      heartBox.appendChild(lineDiv);
-      rowIndex++;
-    }
-  }
+      for (let j = 0; j < rightCount; j++) {
+        rowEl.appendChild(createWordSpan(leftCount + j + 1));
+      }
 
-  function go(n) {
-    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    document.getElementById('s' + n).classList.add('active');
-    if (n === 2) {
-      playRomanticMelody();
-      buildHeart();
+      container.appendChild(rowEl);
+    });
+
+    // Периодические белые блики в случайных местах сердца
+    function triggerRandomGlints() {
+      const count = Math.floor(Math.random() * 3) + 2; // 2–4 блика за раз
+      for (let i = 0; i < count; i++) {
+        setTimeout(() => {
+          const randomEl = allWordElements[Math.floor(Math.random() * allWordElements.length)];
+          if (!randomEl || randomEl.classList.contains('glint')) return;
+
+          randomEl.classList.add('glint');
+          setTimeout(() => {
+            randomEl.classList.remove('glint');
+          }, 420);
+        }, i * 160);
+      }
     }
-  }
-</script>
+
+    // Переключение экранов при нажатии
+    const introScreen = document.getElementById('intro-screen');
+    const heartScreen = document.getElementById('heart-screen');
+    let isOpened = false;
+
+    function openSecretMessage() {
+      if (isOpened) return;
+      isOpened = true;
+
+      introScreen.classList.add('hidden');
+      setTimeout(() => {
+        heartScreen.classList.add('visible');
+        setInterval(triggerRandomGlints, 950);
+      }, 350);
+    }
+
+    introScreen.addEventListener('click', openSecretMessage);
+  </script>
 </body>
 </html>
