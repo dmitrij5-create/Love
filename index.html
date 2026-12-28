@@ -93,7 +93,7 @@
       letter-spacing: 1.2px;
       cursor: pointer;
       box-shadow: 0 0 18px rgba(201, 24, 56, 0.35);
-      transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.15s ease, background-color 0.2s ease;
     }
 
     .secret-btn:active {
@@ -123,7 +123,7 @@
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      padding: 16px 8px;
+      padding: 16px 6px;
       opacity: 0;
       pointer-events: none;
       transition: opacity 1s ease;
@@ -136,10 +136,10 @@
 
     .birthday-title {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      font-size: clamp(18px, 4.8vw, 26px);
+      font-size: clamp(18px, 4.8vw, 25px);
       font-weight: 700;
       text-align: center;
-      margin-bottom: 22px;
+      margin-bottom: 24px;
       padding: 0 12px;
       background: linear-gradient(90deg, #ff4d6d, #ffccd5, #ff1e42, #ff8fa3, #ff4d6d);
       background-size: 250% auto;
@@ -160,7 +160,7 @@
       align-items: center;
       justify-content: center;
       width: 100%;
-      max-width: 520px;
+      max-width: 500px;
       animation: heartbeat 3.2s ease-in-out infinite;
     }
 
@@ -174,26 +174,31 @@
       justify-content: center;
       align-items: center;
       white-space: nowrap;
-      line-height: 1.38;
+      line-height: 1.42;
       width: 100%;
     }
 
     .love-word {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
-      font-size: clamp(7.2px, 2.05vw, 11.5px);
+      font-size: clamp(7.5px, 2.05vw, 11px);
       font-weight: 600;
-      margin: 0 clamp(1.5px, 0.45vw, 3.5px);
+      margin: 0 clamp(2px, 0.5vw, 3.5px);
       color: #d91e36;
       animation: colorWave 5s ease-in-out infinite;
       transition: color 0.15s ease, text-shadow 0.15s ease, transform 0.15s ease;
     }
 
-    .love-spacer {
+    /* Пробел между двумя половинами верхней части сердца */
+    .love-spacer-lg {
       display: inline-block;
-      width: clamp(18px, 5.5vw, 36px);
+      width: clamp(36px, 11vw, 68px);
     }
 
-    /* Плавный перелив оттенков красного, малинового и нежно-розового */
+    .love-spacer-sm {
+      display: inline-block;
+      width: clamp(14px, 4.5vw, 28px);
+    }
+
     @keyframes colorWave {
       0%, 100% {
         color: #b8142c;
@@ -209,7 +214,7 @@
       }
     }
 
-    /* Эффект белого блика на случайных буквах/словах */
+    /* Яркий белый блик на отдельных фразах */
     .love-word.glint {
       color: #ffffff !important;
       text-shadow:
@@ -223,7 +228,7 @@
 </head>
 <body>
 
-  <!-- Первый экран (как на 1 скриншоте) -->
+  <!-- Первый экран -->
   <div id="intro-screen">
     <div class="sys-line">
       <span class="tag-system">[system]</span>
@@ -247,121 +252,120 @@
     <div class="hint-text">(или просто нажми в любом месте)</div>
   </div>
 
-  <!-- Второй экран с поздравлением и переливающимся сердцем -->
+  <!-- Второй экран -->
   <div id="heart-screen">
     <h1 class="birthday-title">Алина, Поздравляю с днём рождения!</h1>
     <div id="heart-container"></div>
   </div>
 
   <script>
+    // Оптимальные по длине фразы (от 3 до 13 символов) для ровного контура сердца
     const phrases = [
       "Я тебя люблю", "I love you", "Te amo", "Je t'aime", "Ich liebe dich",
       "Ti amo", "사랑해", "愛してる", "我爱你", "Eu te amo",
-      "Seni seviyorum", "Kocham cie", "Ik hou van jou", "Jag älskar dig",
-      "Σ' αγαπώ", "ฉันรักเธอ", "Anh yêu em", "Aku cinta kamu",
-      "Я тебе кохаю", "Te iubesc", "Szeretlek", "Miluji tě", "Jeg elsker deg"
+      "Kocham cię", "Σ' αγαπώ", "ฉันรักเธอ", "Anh yêu em", "Aku cinta kamu",
+      "Я тебе кохаю", "Te iubesc", "Szeretlek", "Miluji tě", "Jag älskar dig"
     ];
 
-    // Схема строк сердца: [количество_фраз_слева, пробел_в_центре, количество_фраз_справа]
-    const heartPattern = [
-      [2, true, 2],
-      [3, true, 3],
-      [4, true, 4],
-      [5, false, 5],
-      [9, false, 0],
-      [9, false, 0],
-      [8, false, 0],
-      [8, false, 0],
-      [7, false, 0],
-      [6, false, 0],
-      [6, false, 0],
-      [5, false, 0],
-      [4, false, 0],
-      [4, false, 0],
-      [3, false, 0],
-      [2, false, 0],
-      [2, false, 0],
-      [1, false, 0],
-      [1, false, 0]
+    // Точный профиль ширины (в условных единицах длины текста) для каждой строки сердца:
+    // [целевая_длина_левой_половины, размер_выреза ('lg' | 'sm' | null), целевая_длина_правой_половины]
+    const heartProfile = [
+      [14, 'lg', 14],  // две аккуратные верхушки
+      [25, 'sm', 25],  // расширение верхних долей
+      [33, null, 0],   // смыкание центра
+      [66, null, 0],   // верхняя широкая часть
+      [74, null, 0],   // самая широкая часть
+      [74, null, 0],   // самая широкая часть
+      [70, null, 0],   // плавное начало сужения
+      [64, null, 0],
+      [58, null, 0],
+      [52, null, 0],
+      [46, null, 0],
+      [40, null, 0],
+      [34, null, 0],
+      [28, null, 0],
+      [22, null, 0],
+      [16, null, 0],
+      [11, null, 0],
+      [6,  null, 0]    // острый кончик
     ];
 
     const container = document.getElementById('heart-container');
     const allWordElements = [];
-    let phraseIndex = 0;
+    let phraseIdx = 0;
 
-    function getNextPhrase() {
-      const phrase = phrases[phraseIndex % phrases.length];
-      phraseIndex++;
-      return phrase;
+    // Визуальная ширина фразы (иероглифы и кириллица немного шире латиницы)
+    function getVisualWidth(str) {
+      let width = 0;
+      for (const ch of str) {
+        if (/[\u3000-\u9fff\uac00-\ud7af]/.test(ch)) {
+          width += 1.65;
+        } else if (/[А-Яа-яЁё]/.test(ch)) {
+          width += 1.1;
+        } else {
+          width += 1.0;
+        }
+      }
+      return width;
     }
 
-    // Генерация сердца
-    heartPattern.forEach((rowConfig, rowIdx) => {
-      const [leftCount, hasGap, rightCount] = rowConfig;
+    // Набирает фразы строго под нужную визуальную ширину
+    function fillSegment(targetWidth) {
+      const result = [];
+      let currentWidth = 0;
+
+      while (currentWidth < targetWidth) {
+        const phrase = phrases[phraseIdx % phrases.length];
+        phraseIdx++;
+        const w = getVisualWidth(phrase);
+
+        // Если уже есть хотя бы 1 фраза и следующая сильно вылезет за границу — останавливаемся
+        if (result.length > 0 && currentWidth + w * 0.65 > targetWidth) {
+          phraseIdx--; // вернём фразу в очередь для следующей строки
+          break;
+        }
+
+        result.push(phrase);
+        currentWidth += w + 1.8; // + отступ между фразами
+      }
+      return result;
+    }
+
+    // Отрисовка сердца
+    heartProfile.forEach(([leftWidth, gapType, rightWidth], rowIdx) => {
       const rowEl = document.createElement('div');
       rowEl.className = 'heart-row';
 
-      const createWordSpan = (colIdx) => {
-        const span = document.createElement('span');
-        span.className = 'love-word';
-        span.textContent = getNextPhrase();
-        // Волновая задержка анимации для эффекта диагонального перелива
-        const delay = ((rowIdx * 0.22) + (colIdx * 0.18)) % 5;
-        span.style.animationDelay = `-${delay.toFixed(2)}s`;
-        allWordElements.push(span);
-        return span;
+      let colCounter = 0;
+      const appendWords = (words) => {
+        words.forEach((word) => {
+          const span = document.createElement('span');
+          span.className = 'love-word';
+          span.textContent = word;
+          const delay = ((rowIdx * 0.22) + (colCounter * 0.18)) % 5;
+          span.style.animationDelay = `-${delay.toFixed(2)}s`;
+          allWordElements.push(span);
+          rowEl.appendChild(span);
+          colCounter++;
+        });
       };
 
-      for (let i = 0; i < leftCount; i++) {
-        rowEl.appendChild(createWordSpan(i));
-      }
+      appendWords(fillSegment(leftWidth));
 
-      if (hasGap) {
+      if (gapType) {
         const spacer = document.createElement('span');
-        spacer.className = 'love-spacer';
+        spacer.className = gapType === 'lg' ? 'love-spacer-lg' : 'love-spacer-sm';
         rowEl.appendChild(spacer);
       }
 
-      for (let j = 0; j < rightCount; j++) {
-        rowEl.appendChild(createWordSpan(leftCount + j + 1));
+      if (rightWidth > 0) {
+        appendWords(fillSegment(rightWidth));
       }
 
       container.appendChild(rowEl);
     });
 
-    // Периодические белые блики в случайных местах сердца
+    // Случайные белые блики
     function triggerRandomGlints() {
-      const count = Math.floor(Math.random() * 3) + 2; // 2–4 блика за раз
+      const count = Math.floor(Math.random() * 3) + 2;
       for (let i = 0; i < count; i++) {
-        setTimeout(() => {
-          const randomEl = allWordElements[Math.floor(Math.random() * allWordElements.length)];
-          if (!randomEl || randomEl.classList.contains('glint')) return;
-
-          randomEl.classList.add('glint');
-          setTimeout(() => {
-            randomEl.classList.remove('glint');
-          }, 420);
-        }, i * 160);
-      }
-    }
-
-    // Переключение экранов при нажатии
-    const introScreen = document.getElementById('intro-screen');
-    const heartScreen = document.getElementById('heart-screen');
-    let isOpened = false;
-
-    function openSecretMessage() {
-      if (isOpened) return;
-      isOpened = true;
-
-      introScreen.classList.add('hidden');
-      setTimeout(() => {
-        heartScreen.classList.add('visible');
-        setInterval(triggerRandomGlints, 950);
-      }, 350);
-    }
-
-    introScreen.addEventListener('click', openSecretMessage);
-  </script>
-</body>
-</html>
